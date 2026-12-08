@@ -1,0 +1,431 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.teachers-page {
+    padding: 10px 0 30px;
+    color: #17324d;
+}
+
+.teachers-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.teachers-header h2 {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 700;
+    color: #17324d;
+}
+
+.teachers-subtitle {
+    color: #8192a5;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.teachers-add {
+    background: #15324d;
+    color: white !important;
+    padding: 12px 19px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.teachers-add:hover {
+    background: #245477;
+    transform: translateY(-1px);
+}
+
+.teachers-card {
+    background: #fff;
+    border: 1px solid #e5edf4;
+    border-radius: 13px;
+    overflow: visible;
+    box-shadow: 0 3px 15px rgba(25, 55, 85, .04);
+}
+
+.teachers-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.teachers-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.teachers-table th {
+    background: #f3f7fa;
+    color: #60758a;
+    padding: 15px 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid #e7edf3;
+}
+
+.teachers-table td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #edf1f5;
+    color: #405a72;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.teachers-table tbody tr:hover {
+    background: #f8fbfd;
+}
+
+.teachers-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.teacher-id {
+    color: #8a9aab;
+    font-weight: 600;
+}
+
+.teacher-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 190px;
+}
+
+.teacher-avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #e5f0f8;
+    color: #2874a7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.teacher-name {
+    color: #203e59;
+    font-weight: 600;
+}
+
+.teacher-email {
+    color: #6d849a;
+}
+
+.teacher-department {
+    display: inline-block;
+    padding: 6px 10px;
+    background: #edf4fa;
+    color: #32688f;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.teacher-subjects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-width: 260px;
+}
+
+.teacher-subject {
+    display: inline-block;
+    padding: 5px 9px;
+    background: #f0f5f9;
+    color: #496982;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.teacher-no-subject {
+    color: #9aa8b5;
+}
+
+.teacher-actions {
+    text-align: center;
+    width: 60px;
+}
+
+.teacher-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.teacher-menu summary {
+    list-style: none;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #55718b;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.teacher-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.teacher-menu summary:hover,
+.teacher-menu[open] summary {
+    background: #eaf1f7;
+    color: #173c5b;
+}
+
+.teacher-menu-content {
+    position: absolute;
+    right: 0;
+    top: 38px;
+    z-index: 50;
+    min-width: 155px;
+    background: white;
+    border: 1px solid #e1e9f0;
+    border-radius: 9px;
+    box-shadow: 0 8px 25px rgba(20, 48, 75, .13);
+    padding: 6px;
+    text-align: left;
+}
+
+.teacher-menu-content a,
+.teacher-menu-content button {
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
+    padding: 10px 11px;
+    border: none;
+    background: transparent;
+    color: #34536e;
+    text-align: left;
+    text-decoration: none;
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.teacher-menu-content a:hover,
+.teacher-menu-content button:hover {
+    background: #f0f5f9;
+}
+
+.teacher-menu-content .delete-action {
+    color: #d34d59;
+}
+
+.teacher-menu-content .delete-action:hover {
+    background: #fff0f1;
+}
+
+.teachers-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #edf1f5;
+    color: #8495a6;
+    font-size: 12px;
+}
+
+.teachers-empty {
+    text-align: center;
+    padding: 55px 15px;
+    color: #8192a5;
+}
+
+.teachers-empty-icon {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+@media(max-width: 600px) {
+    .teachers-header h2 {
+        font-size: 22px;
+    }
+
+    .teachers-add {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="teachers-page">
+
+    <div class="teachers-header">
+        <div>
+            <h2>Оқытушылар</h2>
+            <div class="teachers-subtitle">
+                Университет оқытушыларының тізімі · {{ teachers|length }} оқытушы
+            </div>
+        </div>
+
+        {% if session.role == 'admin' %}
+        <a class="teachers-add" href="{{ url_for('add_teacher') }}">
+            + Оқытушы қосу
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="teachers-card">
+
+        {% if teachers %}
+
+        <div class="teachers-table-wrap">
+            <table class="teachers-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ОҚЫТУШЫ</th>
+                        <th>EMAIL</th>
+                        <th>ТЕЛЕФОН</th>
+                        <th>КАФЕДРА</th>
+                        <th>ОҚЫТАТЫН ПӘНДЕРІ</th>
+                        {% if session.role == 'admin' %}
+                        <th></th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for t in teachers %}
+                    <tr>
+
+                        <td class="teacher-id">
+                            #{{ t.id }}
+                        </td>
+
+                        <td>
+                            <div class="teacher-name-cell">
+                                <div class="teacher-avatar">
+                                    {{ (t.name or 'T')[0]|upper }}
+                                </div>
+
+                                <div class="teacher-name">
+                                    {{ t.name or 'Аты көрсетілмеген' }}
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="teacher-email">
+                            {{ t.email or '-' }}
+                        </td>
+
+                        <td>
+                            {{ t.phone or '-' }}
+                        </td>
+
+                        <td>
+                            <span class="teacher-department">
+                                ФИТ
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="teacher-subjects">
+                                {% set subjects = t.lessons|map(attribute='subject.name')|unique|list %}
+
+                                {% if subjects %}
+                                    {% for subject in subjects %}
+                                        {% if subject %}
+                                        <span class="teacher-subject">
+                                            {{ subject }}
+                                        </span>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="teacher-no-subject">
+                                        Пән бекітілмеген
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        {% if session.role == 'admin' %}
+                        <td class="teacher-actions">
+
+                            <details class="teacher-menu">
+                                <summary title="Әрекеттер">⋮</summary>
+
+                                <div class="teacher-menu-content">
+
+                                    <a href="{{ url_for('edit_teacher', id=t.id) }}">
+                                        ✎ Өзгерту
+                                    </a>
+
+                                    <form
+                                        method="post"
+                                        action="{{ url_for('delete_teacher', id=t.id) }}"
+                                        onsubmit="return confirm('Осы оқытушыны өшіруге сенімдісіз бе?')"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button type="submit" class="delete-action">
+                                            ✕ Өшіру
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </details>
+
+                        </td>
+                        {% endif %}
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="teachers-footer">
+            Барлығы: {{ teachers|length }} оқытушы
+        </div>
+
+        {% else %}
+
+        <div class="teachers-empty">
+            <div class="teachers-empty-icon">♙</div>
+            <strong>Оқытушылар тізімі бос</strong>
+            <p>Әзірге жүйеде оқытушылар тіркелмеген.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('click', function(event) {
+    document.querySelectorAll('.teacher-menu[open]').forEach(function(menu) {
+        if (!menu.contains(event.target)) {
+            menu.removeAttribute('open');
+        }
+    });
+});
+</script>
+
+{% endblock %}

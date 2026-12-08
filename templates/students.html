@@ -1,0 +1,529 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.students-page {
+    padding: 10px 0 30px;
+    color: #17324d;
+}
+
+.students-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.students-header h2 {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 700;
+    color: #17324d;
+}
+
+.students-subtitle {
+    color: #8192a5;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.students-add {
+    background: #15324d;
+    color: white !important;
+    padding: 12px 19px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.students-add:hover {
+    background: #245477;
+    transform: translateY(-1px);
+}
+
+.students-card {
+    background: #fff;
+    border: 1px solid #e5edf4;
+    border-radius: 13px;
+    overflow: visible;
+    box-shadow: 0 3px 15px rgba(25, 55, 85, .04);
+}
+
+.students-toolbar {
+    padding: 20px;
+    border-bottom: 1px solid #eaf0f5;
+}
+
+.students-filters {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+}
+
+.students-filters input,
+.students-filters select {
+    width: 100%;
+    height: 43px;
+    border: 1px solid #dce5ed;
+    border-radius: 8px;
+    padding: 0 12px;
+    color: #334d66;
+    background: #fff;
+    outline: none;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.students-filters input:focus,
+.students-filters select:focus {
+    border-color: #4389bd;
+    box-shadow: 0 0 0 3px rgba(67, 137, 189, .1);
+}
+
+.filter-btn {
+    height: 43px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 8px;
+    background: #15324d;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.clear-btn {
+    height: 43px;
+    padding: 0 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #edf3f8;
+    color: #34536e;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.students-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.students-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.students-table th {
+    background: #f3f7fa;
+    color: #60758a;
+    padding: 15px 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid #e7edf3;
+}
+
+.students-table td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #edf1f5;
+    color: #405a72;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.students-table tbody tr {
+    transition: background .15s;
+}
+
+.students-table tbody tr:hover {
+    background: #f8fbfd;
+}
+
+.students-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.student-id {
+    color: #8a9aab;
+    font-weight: 600;
+}
+
+.student-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 190px;
+}
+
+.student-avatar {
+    width: 37px;
+    height: 37px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #e5f0f8;
+    color: #2874a7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.student-name {
+    color: #203e59;
+    font-weight: 600;
+}
+
+.student-email {
+    color: #6d849a;
+}
+
+.student-group {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #edf4fa;
+    color: #32688f;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.student-subgroup {
+    color: #61788d;
+    font-weight: 600;
+}
+
+.student-specialty {
+    color: #61788d;
+}
+
+.student-actions {
+    text-align: center;
+    width: 60px;
+}
+
+.student-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.student-menu summary {
+    list-style: none;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #55718b;
+    font-size: 23px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.student-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.student-menu summary:hover {
+    background: #eaf1f7;
+    color: #173c5b;
+}
+
+.student-menu[open] summary {
+    background: #eaf1f7;
+}
+
+.student-menu-content {
+    position: absolute;
+    right: 0;
+    top: 38px;
+    z-index: 50;
+    min-width: 155px;
+    background: white;
+    border: 1px solid #e1e9f0;
+    border-radius: 9px;
+    box-shadow: 0 8px 25px rgba(20, 48, 75, .13);
+    padding: 6px;
+    text-align: left;
+}
+
+.student-menu-content a,
+.student-menu-content button {
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
+    padding: 10px 11px;
+    border: none;
+    background: transparent;
+    color: #34536e;
+    text-align: left;
+    text-decoration: none;
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.student-menu-content a:hover,
+.student-menu-content button:hover {
+    background: #f0f5f9;
+}
+
+.student-menu-content .delete-action {
+    color: #d34d59;
+}
+
+.student-menu-content .delete-action:hover {
+    background: #fff0f1;
+}
+
+.students-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #edf1f5;
+    color: #8495a6;
+    font-size: 12px;
+}
+
+.students-empty {
+    text-align: center;
+    padding: 55px 15px;
+    color: #8192a5;
+}
+
+.students-empty-icon {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+@media(max-width: 850px) {
+    .students-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .students-filters input {
+        grid-column: 1 / -1;
+    }
+}
+
+@media(max-width: 520px) {
+    .students-header h2 {
+        font-size: 22px;
+    }
+
+    .students-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .students-filters input {
+        grid-column: auto;
+    }
+
+    .students-add {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="students-page">
+
+    <div class="students-header">
+        <div>
+            <h2>Студенттер</h2>
+            <div class="students-subtitle">
+                Университет студенттерінің тізімі · {{ students|length }} студент
+            </div>
+        </div>
+
+        {% if session.role == 'admin' %}
+        <a class="students-add" href="{{ url_for('add_student') }}">
+            + Студент қосу
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="students-card">
+
+        <div class="students-toolbar">
+            <form method="get" class="students-filters">
+
+                <input
+                    type="text"
+                    name="q"
+                    placeholder="⌕  Аты-жөні бойынша іздеу..."
+                    value="{{ search }}"
+                >
+
+                <select name="group">
+                    <option value="">Барлық топтар</option>
+                    {% for g in groups %}
+                    <option value="{{ g }}" {% if g == group %}selected{% endif %}>
+                        {{ g }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <select name="specialty">
+                    <option value="">Барлық мамандықтар</option>
+                    {% for s in specs %}
+                    <option value="{{ s }}" {% if s == specialty %}selected{% endif %}>
+                        {{ s }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="filter-btn">
+                    Іздеу
+                </button>
+
+                <a class="clear-btn" href="{{ url_for('students') }}">
+                    Тазалау
+                </a>
+
+            </form>
+        </div>
+
+        {% if students %}
+
+        <div class="students-table-wrap">
+            <table class="students-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>СТУДЕНТ</th>
+                        <th>EMAIL</th>
+                        <th>ТЕЛЕФОН</th>
+                        <th>ТОП</th>
+                        <th>ТОПША</th>
+                        <th>МАМАНДЫҚ</th>
+                        {% if session.role == 'admin' %}
+                        <th></th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+
+                        <td class="student-id">
+                            #{{ s.id }}
+                        </td>
+
+                        <td>
+                            <div class="student-name-cell">
+                                <div class="student-avatar">
+                                    {{ (s.name or 'S')[0]|upper }}
+                                </div>
+                                <div class="student-name">
+                                    {{ s.name or 'Аты көрсетілмеген' }}
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="student-email">
+                            {{ s.email or '-' }}
+                        </td>
+
+                        <td>
+                            {{ s.phone or '-' }}
+                        </td>
+
+                        <td>
+                            <span class="student-group">
+                                {{ s.group_name or '-' }}
+                            </span>
+                        </td>
+
+                        <td class="student-subgroup">
+                            {{ s.subgroup or '-' }}
+                        </td>
+
+                        <td class="student-specialty">
+                            {{ s.specialty or '-' }}
+                        </td>
+
+                        {% if session.role == 'admin' %}
+                        <td class="student-actions">
+
+                            <details class="student-menu">
+                                <summary title="Әрекеттер">⋮</summary>
+
+                                <div class="student-menu-content">
+
+                                    <a href="{{ url_for('edit_student', id=s.id) }}">
+                                        ✎ Өзгерту
+                                    </a>
+
+                                    <form
+                                        method="post"
+                                        action="{{ url_for('delete_student', id=s.id) }}"
+                                        onsubmit="return confirm('Осы студентті өшіруге сенімдісіз бе?')"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button type="submit" class="delete-action">
+                                            ✕ Өшіру
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </details>
+
+                        </td>
+                        {% endif %}
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="students-footer">
+            Барлығы: {{ students|length }} студент
+        </div>
+
+        {% else %}
+
+        <div class="students-empty">
+            <div class="students-empty-icon">⌕</div>
+            <strong>Студенттер табылмады</strong>
+            <p>Іздеу шарттарын өзгертіп көріңіз.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('click', function(event) {
+    document.querySelectorAll('.student-menu[open]').forEach(function(menu) {
+        if (!menu.contains(event.target)) {
+            menu.removeAttribute('open');
+        }
+    });
+});
+</script>
+
+{% endblock %}

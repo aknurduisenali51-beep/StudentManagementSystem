@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set is_abs = (form.get('absent') is not none) if form else grade.absent %}
+<div class="card narrow">
+  <h2>Жазбаны өзгерту</h2>
+  <p><b>{{ grade.student.name }}</b><br>
+     {{ grade.lesson.subject.name }} · {{ grade.lesson.type_label }} · {{ grade.lesson.audience_label }}</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Күні <input type="date" name="date" max="{{ today }}" value="{{ form.get('date', grade.date.isoformat()) }}" required></label>
+    <label><input type="checkbox" id="absent" name="absent" {{ 'checked' if is_abs }}> НБ (келмеді)</label>
+    <label>Баға (0-100)
+      <input type="number" id="grade" name="grade" min="0" max="100"
+             value="{{ form.get('grade', grade.grade if grade.grade is not none else '') }}" {{ 'disabled' if is_abs }}></label>
+    <button class="btn">Сақтау</button>
+    <a class="btn btn-light" href="{{ url_for('lesson_detail', id=grade.lesson_id) }}">Болдырмау</a>
+  </form>
+  <script>
+    document.getElementById('absent').addEventListener('change', function () {
+      var g = document.getElementById('grade');
+      g.disabled = this.checked;
+      if (this.checked) { g.value = ''; }
+    });
+  </script>
+</div>
+{% endblock %}

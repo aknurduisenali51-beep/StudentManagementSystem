@@ -1,0 +1,77 @@
+
+{% extends 'base.html' %}
+
+{% set lang = session.get('language', 'ru') %}
+
+{% set translations = {
+    'ru': {
+        'title': 'Вход',
+        'heading': 'Вход в систему',
+        'email': 'Электронная почта',
+        'password': 'Пароль',
+        'login': 'Войти',
+        'no_account': 'Нет аккаунта?',
+        'register': 'Зарегистрироваться как студент'
+    },
+    'kz': {
+        'title': 'Кіру',
+        'heading': 'Жүйеге кіру',
+        'email': 'Электрондық пошта',
+        'password': 'Құпиясөз',
+        'login': 'Кіру',
+        'no_account': 'Аккаунтыңыз жоқ па?',
+        'register': 'Студент ретінде тіркелу'
+    },
+    'en': {
+        'title': 'Login',
+        'heading': 'Sign in to your account',
+        'email': 'Email address',
+        'password': 'Password',
+        'login': 'Sign in',
+        'no_account': 'Don’t have an account?',
+        'register': 'Register as a student'
+    }
+} %}
+
+{% set t = translations[lang] %}
+
+{% block title %}{{ t.title }}{% endblock %}
+
+{% block guest_content %}
+
+<div class="card narrow">
+
+    <div class="brand" style="margin-bottom:25px">
+        <div class="brand-mark">U</div>
+        <div>
+            <strong>UNIVERSITY</strong>
+            <small>STUDENT PORTAL</small>
+        </div>
+    </div>
+
+    <h2>{{ t.heading }}</h2>
+
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>
+            {{ t.email }}
+            <input type="email" name="email" required>
+        </label>
+
+        <label>
+            {{ t.password }}
+            <input type="password" name="password" required>
+        </label>
+
+        <button class="btn">{{ t.login }}</button>
+    </form>
+
+    <p>
+        {{ t.no_account }}
+        <a href="{{ url_for('register') }}">{{ t.register }}</a>
+    </p>
+
+</div>
+
+{% endblock %}

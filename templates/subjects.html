@@ -1,0 +1,302 @@
+
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+.subjects-page {
+    color: #243247;
+}
+
+.subjects-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.subjects-header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.subjects-count {
+    color: #718096;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.subjects-add {
+    background: #2563eb;
+    color: white;
+    padding: 10px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.subjects-add:hover {
+    background: #1d4ed8;
+    color: white;
+}
+
+.subjects-table-wrap {
+    background: white;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    overflow: visible;
+}
+
+.subjects-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.subjects-table th {
+    background: #f5f8fc;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    padding: 15px 18px;
+    border-bottom: 1px solid #e5eaf1;
+}
+
+.subjects-table td {
+    padding: 15px 18px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 14px;
+}
+
+.subjects-table tr:last-child td {
+    border-bottom: none;
+}
+
+.subject-id {
+    color: #94a3b8;
+}
+
+.subject-name {
+    font-weight: 600;
+    color: #243247;
+}
+
+.subject-credit {
+    display: inline-block;
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.subject-type {
+    display: inline-block;
+    background: #f1f5f9;
+    color: #475569;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin: 2px;
+}
+
+.subject-muted {
+    color: #94a3b8;
+}
+
+.subject-actions {
+    text-align: right;
+    position: relative;
+}
+
+.subject-menu {
+    display: inline-block;
+    position: relative;
+}
+
+.subject-menu summary {
+    list-style: none;
+    cursor: pointer;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #64748b;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.subject-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.subject-menu summary:hover {
+    background: #f1f5f9;
+}
+
+.subject-menu[open] summary {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.subject-menu-list {
+    position: absolute;
+    right: 0;
+    top: 38px;
+    z-index: 20;
+    min-width: 145px;
+    padding: 6px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.subject-menu-list a,
+.subject-menu-list button {
+    display: block;
+    width: 100%;
+    padding: 9px 11px;
+    border: none;
+    background: none;
+    text-align: left;
+    text-decoration: none;
+    color: #334155;
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.subject-menu-list a:hover,
+.subject-menu-list button:hover {
+    background: #f1f5f9;
+}
+
+.subject-menu-list .delete-action {
+    color: #dc2626;
+}
+
+.subject-empty {
+    text-align: center;
+    padding: 35px;
+    color: #94a3b8;
+}
+
+@media (max-width: 700px) {
+    .subjects-table-wrap {
+        overflow-x: auto;
+    }
+
+    .subjects-table {
+        min-width: 650px;
+    }
+
+    .subjects-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="subjects-page">
+
+    <div class="subjects-header">
+        <div>
+            <h2>Пәндер</h2>
+            <div class="subjects-count">
+                Барлық пән саны: {{ subjects|length }}
+            </div>
+        </div>
+
+        {% if session.role == 'admin' %}
+        <a class="subjects-add" href="{{ url_for('add_subject') }}">
+            + Пән қосу
+        </a>
+        {% endif %}
+    </div>
+
+    {% if subjects %}
+    <div class="subjects-table-wrap">
+        <table class="subjects-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Пән атауы</th>
+                    <th>Кредит</th>
+                    <th>Сабақ түрлері</th>
+                    {% if session.role == 'admin' %}
+                    <th></th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for s in subjects %}
+                <tr>
+                    <td class="subject-id">{{ s.id }}</td>
+
+                    <td class="subject-name">
+                        {{ s.name }}
+                    </td>
+
+                    <td>
+                        <span class="subject-credit">
+                            {{ s.credits }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% for l in s.lessons %}
+                            <span class="subject-type">
+                                {{ l.type_label }}
+                            </span>
+                        {% else %}
+                            <span class="subject-muted">Сабақ жоқ</span>
+                        {% endfor %}
+                    </td>
+
+                    {% if session.role == 'admin' %}
+                    <td class="subject-actions">
+                        <details class="subject-menu">
+                            <summary title="Әрекеттер">⋮</summary>
+
+                            <div class="subject-menu-list">
+                                <a href="{{ url_for('edit_subject', id=s.id) }}">
+                                    Өзгерту
+                                </a>
+
+                                <form method="post"
+                                      action="{{ url_for('delete_subject', id=s.id) }}"
+                                      onsubmit="return confirm('Пәнді, оның сабақтарын және бағаларын өшіру керек пе?')">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit" class="delete-action">
+                                        Өшіру
+                                    </button>
+                                </form>
+                            </div>
+                        </details>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+        <div class="subject-empty">
+            Пәндер жоқ
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

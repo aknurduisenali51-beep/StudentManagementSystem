@@ -1,0 +1,414 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Журнал успеваемости{% endblock %}
+
+{% block content %}
+
+<style>
+    .journal-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 20px;
+        border-radius: 8px;
+    }
+
+    .journal-table {
+        width: 100%;
+        min-width: 2200px;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    .journal-table th,
+    .journal-table td {
+        border: 1px solid #dce1e8;
+        padding: 8px 6px;
+        text-align: center;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .journal-table th {
+        background: #eef1f6;
+        font-weight: 600;
+    }
+
+    .journal-table input[type="number"] {
+        width: 55px;
+        padding: 6px 3px;
+        text-align: center;
+        border: 1px solid #ccd2dc;
+        border-radius: 5px;
+        box-sizing: border-box;
+    }
+
+    .journal-table input:focus {
+        outline: 2px solid #8b9cf5;
+        border-color: #3157c8;
+    }
+
+    .student-name {
+        min-width: 220px;
+        text-align: left !important;
+        white-space: normal !important;
+    }
+
+    .student-number {
+        font-weight: bold;
+    }
+
+    .readonly-cell {
+        background: #f2f4f8;
+        font-weight: bold;
+    }
+
+    .rating-header {
+        background: #e2e8f5 !important;
+    }
+
+    .final-header {
+        background: #e8edf7 !important;
+    }
+
+    .attendance-header {
+        background: #fff0e8 !important;
+    }
+
+    .attendance-cell {
+        background: #fffaf7;
+    }
+
+    .attendance-cell input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .lesson-info {
+        background: white;
+        padding: 18px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .lesson-info p {
+        margin: 7px 0;
+    }
+
+    .save-button {
+        margin-top: 20px;
+        padding: 12px 25px;
+        background: #3157c8;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .save-button:hover {
+        background: #2445a8;
+    }
+
+    .attendance-button {
+        background: #d97706;
+    }
+
+    .attendance-button:hover {
+        background: #b45309;
+    }
+
+    .back-button {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 10px 18px;
+        background: #e9edf5;
+        color: #333;
+        text-decoration: none;
+        border-radius: 6px;
+    }
+
+    .section-title {
+        margin-top: 25px;
+        margin-bottom: 10px;
+    }
+
+    .hint {
+        color: #666;
+        font-size: 13px;
+        margin-top: 8px;
+    }
+</style>
+
+<div class="container">
+
+    <h2>Журнал успеваемости</h2>
+
+    <div class="lesson-info">
+        <p><strong>Предмет:</strong> {{ lesson.subject.name }}</p>
+
+        <p><strong>Преподаватель:</strong>
+            {{ lesson.teacher.name if lesson.teacher else '—' }}
+        </p>
+
+        <p><strong>Группа:</strong> {{ lesson.group_name }}</p>
+
+        <p><strong>Подгруппа:</strong> {{ lesson.subgroup or '—' }}</p>
+
+        <p><strong>День недели:</strong> {{ lesson.weekday }}</p>
+
+        <p><strong>Время:</strong>
+            {{ lesson.start_time }} – {{ lesson.end_time }}
+        </p>
+
+        <p><strong>Тип занятия:</strong> {{ lesson.type_label }}</p>
+    </div>
+
+    <h3 class="section-title">
+        Студенты группы ({{ students|length }})
+    </h3>
+
+    {% if session.get('role') == 'teacher' %}
+
+   
+
+    <!-- АПТАЛЫҚ ЖУРНАЛ -->
+    <h3 class="section-title">Журнал оценок</h3>
+
+    <p class="hint">
+        Введите оценки за каждую неделю. Закрытые недели недоступны для редактирования.
+    </p>
+
+    <form method="POST"
+          action="{{ url_for('save_unified_journal', id=lesson.id) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="journal-wrapper">
+
+            <table class="journal-table">
+
+                <thead>
+                    <tr>
+                        <th rowspan="2">№</th>
+                        <th rowspan="2">ФИО студента</th>
+                        <th rowspan="2">Группа</th>
+                        <th rowspan="2">Подгруппа</th>
+
+                        <th colspan="11" class="rating-header">
+                            1-й рейтинг (1–8 неделя)
+                        </th>
+
+                        <th colspan="10" class="rating-header">
+                            2-й рейтинг (9–15 неделя)
+                        </th>
+
+                        <th rowspan="2" class="final-header">
+                            Общий рейтинг
+                        </th>
+
+                        <th rowspan="2" class="final-header">
+                            Допуск
+                        </th>
+
+                        <th rowspan="2" class="final-header">
+                            Итоговая оценка
+                        </th>
+                    </tr>
+
+                    <tr>
+                        {% for week in range(1, 9) %}
+                            <th>{{ week }} неделя</th>
+                        {% endfor %}
+
+                        <th>СРО1</th>
+                        <th>РК1</th>
+                        <th>ТК1</th>
+
+                        {% for week in range(9, 16) %}
+                            <th>{{ week }} неделя</th>
+                        {% endfor %}
+
+                        <th>СРО2</th>
+                        <th>РК2</th>
+                        <th>ТК2</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for student in students %}
+
+                    {% set row = journal_rows.get(student.id, {}) %}
+
+                    <tr>
+                        <td class="student-number">
+                            {{ loop.index }}
+                        </td>
+
+                        <td class="student-name">
+                            {{ student.name }}
+                        </td>
+
+                        <td>{{ student.group_name }}</td>
+
+                        <td>{{ student.subgroup or '—' }}</td>
+
+                       
+{% for week in range(1, 9) %}
+{% set category = 'lecture' if lesson.lesson_type == 'lecture' else 'practice' %}
+{% set weekly_record = weekly_records_by_student.get(student.id, {}).get(week) %}
+<td>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+        <input
+            type="number"
+            min="0"
+            max="100"
+            step="0.1"
+            name="week_{{ student.id }}_{{ week }}"
+            value="{{ weekly_cells.get((student.id, category, week), '') }}"
+            placeholder="Балл"
+            {% if week_locks.get(week) %}disabled{% endif %}
+        >
+        <label style="font-size:11px;">
+            <input
+                type="checkbox"
+                name="absent_{{ student.id }}_{{ week }}"
+                value="1"
+                {% if weekly_record and weekly_record.absent %}checked{% endif %}
+                {% if week_locks.get(week) %}disabled{% endif %}
+            >
+            НБ
+        </label>
+    </div>
+</td>
+{% endfor %}
+
+
+                        <td>
+                            <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="0.1"
+                                name="control1_{{ student.id }}"
+                                value="{{ row.get('sro1', '') }}"
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="0.1"
+                                name="rating1_{{ student.id }}"
+                                value="{{ row.get('rk1', '') }}"
+                            >
+                        </td>
+
+                        <td class="readonly-cell">
+                            {{ row.get('tk1') if row.get('tk1') is not none else '—' }}
+                        </td>
+
+                        
+{% for week in range(9, 16) %}
+{% set category = 'lecture' if lesson.lesson_type == 'lecture' else 'practice' %}
+{% set weekly_record = weekly_records_by_student.get(student.id, {}).get(week) %}
+
+<td>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+        <input
+            type="number"
+            min="0"
+            max="100"
+            step="0.1"
+            name="week_{{ student.id }}_{{ week }}"
+            value="{{ weekly_cells.get((student.id, category, week), '') }}"
+            placeholder="Балл"
+            {% if week_locks.get(week) %}disabled{% endif %}
+        >
+
+        <label style="font-size:11px;">
+            <input
+                type="checkbox"
+                name="absent_{{ student.id }}_{{ week }}"
+                value="1"
+                {% if weekly_record and weekly_record.absent %}checked{% endif %}
+                {% if week_locks.get(week) %}disabled{% endif %}
+            >
+            НБ
+        </label>
+    </div>
+</td>
+{% endfor %}
+
+
+                        <td>
+                            <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="0.1"
+                                name="control2_{{ student.id }}"
+                                value="{{ row.get('sro2', '') }}"
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="0.1"
+                                name="rating2_{{ student.id }}"
+                                value="{{ row.get('rk2', '') }}"
+                            >
+                        </td>
+
+                        <td class="readonly-cell">
+                            {{ row.get('tk2') if row.get('tk2') is not none else '—' }}
+                        </td>
+
+                        <td class="readonly-cell">
+                            {{ row.get('total_rating') if row.get('total_rating') is not none else '—' }}
+                        </td>
+
+                        <td class="readonly-cell">
+                            {{ row.get('session') if row.get('session') is not none else '—' }}
+                        </td>
+
+                        <td class="readonly-cell">
+                            {{ row.get('final_grade') if row.get('final_grade') is not none else '—' }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+        <button type="submit" class="save-button">
+            Сохранить оценки
+        </button>
+
+    </form>
+
+    {% else %}
+
+        <p>Просмотр журнала доступен в режиме чтения.</p>
+
+    {% endif %}
+
+    <a href="{{ url_for('lessons') }}" class="back-button">
+        Назад к расписанию
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="{{ session.get('language', 'ru') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}АТУ — Студенттік портал{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block head %}{% endblock %}
+</head>
+
+{% set lang = session.get('language', 'ru') %}
+
+{% set tr = {
+    'ru': {
+        'menu':'ОСНОВНОЕ МЕНЮ','account':'АККАУНТ',
+        'home':'Главная панель','calendar':'Академический календарь',
+        'study':'Индивидуальный учебный план','schedule':'Расписание',
+        'mygrades':'Журнал текущей успеваемости','tasks':'Задания',
+        'transcript':'Транскрипт','gpa':'Интегральный GPA',
+        'mylessons':'Мои занятия','students':'Студенты',
+        'teachers':'Преподаватели','grades':'Журнал оценок',
+        'statistics':'Статистика','analytics':'Аналитика',
+        'subjects':'Дисциплины','profile':'Мой профиль',
+        'homepage':'Главная страница','admin':'Администратор',
+        'teacher':'Преподаватель','student':'Студент',
+        'logout':'Выйти из системы','shortlogout':'Выйти',
+        'personal':'Личный кабинет','rights':'Все права защищены.',
+        'portal':'Портал Алматинского технологического университета.',
+        'news':'Новости','about':'Об университете',
+        'login':'Войти в систему'
+    },
+    'kz': {
+        'menu':'НЕГІЗГІ МӘЗІР','account':'АККАУНТ',
+        'home':'Басты панель','calendar':'Академиялық күнтізбе',
+        'study':'Жеке оқу жоспары','schedule':'Сабақ кестесі',
+        'mygrades':'Ағымдағы үлгерім журналы','tasks':'Тапсырмалар',
+        'transcript':'Транскрипт','gpa':'Интегралдық GPA',
+        'mylessons':'Менің сабақтарым','students':'Студенттер',
+        'teachers':'Оқытушылар','grades':'Бағалар журналы',
+        'statistics':'Статистика','analytics':'Талдау',
+        'subjects':'Пәндер','profile':'Менің профилім',
+        'homepage':'Басты бет','admin':'Әкімші',
+        'teacher':'Оқытушы','student':'Студент',
+        'logout':'Жүйеден шығу','shortlogout':'Шығу',
+        'personal':'Жеке кабинет',
+        'rights':'Барлық құқықтар қорғалған.',
+        'portal':'Алматы технологиялық университетінің порталы.',
+        'news':'Жаңалықтар','about':'Университет туралы',
+        'login':'Жүйеге кіру'
+    },
+    'en': {
+        'menu':'MAIN MENU','account':'ACCOUNT',
+        'home':'Dashboard','calendar':'Academic Calendar',
+        'study':'Individual Study Plan','schedule':'Schedule',
+        'mygrades':'Academic Progress Journal','tasks':'Assignments',
+        'transcript':'Transcript','gpa':'Overall GPA',
+        'mylessons':'My Classes','students':'Students',
+        'teachers':'Teachers','grades':'Grade Journal',
+        'statistics':'Statistics','analytics':'Analytics',
+        'subjects':'Subjects','profile':'My Profile',
+        'homepage':'Home Page','admin':'Administrator',
+        'teacher':'Teacher','student':'Student',
+        'logout':'Log Out','shortlogout':'Logout',
+        'personal':'Personal Account',
+        'rights':'All rights reserved.',
+        'portal':'Almaty Technological University Portal.',
+        'news':'News','about':'About University',
+        'login':'Sign In'
+    }
+} %}
+
+<body class="{{ 'authenticated' if session.get('user_id') else 'guest' }}">
+
+{% if session.get('user_id') and request.endpoint != 'index' %}
+
+<div class="app-shell">
+    <aside class="sidebar">
+
+        <!-- АТУ ЛОГОТИПІ -->
+        <a href="{{ url_for('dashboard') }}" class="brand">
+            <span class="brand-mark">АТУ</span>
+            <span class="brand-text">
+                <strong>АТУ</strong>
+                <small>ALMATY TECHNOLOGICAL UNIVERSITY</small>
+            </span>
+        </a>
+
+        <div class="sidebar-label">{{ tr[lang]['menu'] }}</div>
+
+        <nav class="side-menu">
+            <a href="{{ url_for('dashboard') }}">
+                <span class="menu-icon">⌂</span>{{ tr[lang]['home'] }}
+            </a>
+
+            {% if session.get('role') == 'student' %}
+
+            <a href="/student/calendar">
+                <span class="menu-icon">▦</span>{{ tr[lang]['calendar'] }}
+            </a>
+            <a href="/student/study-plan">
+                <span class="menu-icon">▤</span>{{ tr[lang]['study'] }}
+            </a>
+            <a href="{{ url_for('lessons') }}">
+                <span class="menu-icon">▦</span>{{ tr[lang]['schedule'] }}
+            </a>
+            <a href="{{ url_for('my_grades') }}">
+                <span class="menu-icon">▤</span>{{ tr[lang]['mygrades'] }}
+            </a>
+            <a href="/student/tasks">
+                <span class="menu-icon">▧</span>{{ tr[lang]['tasks'] }}
+            </a>
+            <a href="/student/transcript">
+                <span class="menu-icon">▤</span>{{ tr[lang]['transcript'] }}
+            </a>
+            <a href="/student/gpa">
+                <span class="menu-icon">★</span>{{ tr[lang]['gpa'] }}
+            </a>
+
+            {% elif session.get('role') == 'teacher' %}
+
+            <a href="{{ url_for('lessons') }}">
+                <span class="menu-icon">▦</span>{{ tr[lang]['mylessons'] }}
+            </a>
+            <a href="{{ url_for('students') }}">
+                <span class="menu-icon">♙</span>{{ tr[lang]['students'] }}
+            </a>
+            <a href="{{ url_for('grades') }}">
+                <span class="menu-icon">▤</span>{{ tr[lang]['grades'] }}
+            </a>
+            <a href="{{ url_for('statistics') }}">
+                <span class="menu-icon">▥</span>{{ tr[lang]['statistics'] }}
+            </a>
+
+            {% elif session.get('role') == 'admin' %}
+
+            <a href="{{ url_for('students') }}">
+                <span class="menu-icon">♙</span>{{ tr[lang]['students'] }}
+            </a>
+            <a href="{{ url_for('teachers') }}">
+                <span class="menu-icon">♟</span>{{ tr[lang]['teachers'] }}
+            </a>
+            <a href="{{ url_for('subjects') }}">
+                <span class="menu-icon">▤</span>{{ tr[lang]['subjects'] }}
+            </a>
+            <a href="{{ url_for('lessons') }}">
+                <span class="menu-icon">▦</span>{{ tr[lang]['schedule'] }}
+            </a>
+            <a href="{{ url_for('grades') }}">
+                <span class="menu-icon">▧</span>{{ tr[lang]['grades'] }}
+            </a>
+            <a href="{{ url_for('statistics') }}">
+                <span class="menu-icon">▥</span>{{ tr[lang]['analytics'] }}
+            </a>
+
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-label">{{ tr[lang]['account'] }}</div>
+
+        <nav class="side-menu">
+            <a href="{{ url_for('profile') }}">
+                <span class="menu-icon">◎</span>{{ tr[lang]['profile'] }}
+            </a>
+            <a href="{{ url_for('dashboard') }}">
+                <span class="menu-icon">⌂</span>{{ tr[lang]['homepage'] }}
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <div class="avatar">
+                    {{ (session.get('name') or 'U')[0]|upper }}
+                </div>
+                <div class="user-details">
+                    <strong>{{ session.get('name') }}</strong>
+                    <small>
+                        {% if session.get('role') == 'admin' %}
+                            {{ tr[lang]['admin'] }}
+                        {% elif session.get('role') == 'teacher' %}
+                            {{ tr[lang]['teacher'] }}
+                        {% else %}
+                            {{ tr[lang]['student'] }}
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+
+            <form method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="logout-button">
+                    {{ tr[lang]['logout'] }}
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div>
+                <div class="topbar-university">
+                    АЛМАТЫ ТЕХНОЛОГИЯЛЫҚ УНИВЕРСИТЕТІ
+                </div>
+                <div class="topbar-title">
+                    {% block page_heading %}{{ tr[lang]['personal'] }}{% endblock %}
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+
+                <form method="POST" action="{{ url_for('set_language') }}" class="language-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <select name="language" onchange="this.form.submit()">
+                        <option value="ru" {% if lang == 'ru' %}selected{% endif %}>🇷🇺 Русский</option>
+                        <option value="kz" {% if lang == 'kz' %}selected{% endif %}>🇰🇿 Қазақша</option>
+                        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇬🇧 English</option>
+                    </select>
+                </form>
+
+                <a href="{{ url_for('profile') }}" class="top-user">
+                    <span class="top-avatar">{{ (session.get('name') or 'U')[0]|upper }}</span>
+                    <span>{{ session.get('name') }}</span>
+                </a>
+
+                <form method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="top-logout">
+                        {{ tr[lang]['shortlogout'] }}
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <main class="page-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for cat, msg in messages %}
+                    <div class="alert {{ cat }}">{{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="footer">
+            <strong>АТУ — ALMATY TECHNOLOGICAL UNIVERSITY</strong>
+            <span>{{ tr[lang]['rights'] }}</span>
+        </footer>
+    </div>
+</div>
+
+{% else %}
+
+<header class="public-header">
+    <a href="{{ url_for('index') }}" class="brand public-brand">
+        <span class="brand-mark">АТУ</span>
+        <span class="brand-text">
+            <strong>АТУ</strong>
+            <small>ALMATY TECHNOLOGICAL UNIVERSITY</small>
+        </span>
+    </a>
+
+    <nav class="public-nav">
+        <a href="{{ url_for('index') }}">{{ tr[lang]['home'] }}</a>
+        <a href="{{ url_for('index') }}#news">{{ tr[lang]['news'] }}</a>
+        <a href="{{ url_for('index') }}#about">{{ tr[lang]['about'] }}</a>
+    </nav>
+
+    <form method="POST" action="{{ url_for('set_language') }}" class="language-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="language" onchange="this.form.submit()">
+            <option value="ru" {% if lang == 'ru' %}selected{% endif %}>🇷🇺 Русский</option>
+            <option value="kz" {% if lang == 'kz' %}selected{% endif %}>🇰🇿 Қазақша</option>
+            <option value="en" {% if lang == 'en' %}selected{% endif %}>🇬🇧 English</option>
+        </select>
+    </form>
+
+    <a href="{{ url_for('login') }}" class="header-login">
+        {{ tr[lang]['login'] }}
+    </a>
+</header>
+
+<main class="public-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+            <div class="alert {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block guest_content %}{% endblock %}
+</main>
+
+<footer class="public-footer">
+    <strong>АТУ — ALMATY TECHNOLOGICAL UNIVERSITY</strong>
+    <span>{{ tr[lang]['portal'] }}</span>
+</footer>
+
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

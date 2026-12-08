@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Баға статистикасы</h2>
+<h3>Пән бойынша орташа баға</h3>
+{% if subj_stats %}
+<div class="bars">
+  {% for name, avg, cnt in subj_stats %}
+  <div class="bar-row"><span class="bar-label">{{ name }} ({{ cnt }})</span>
+    <div class="bar"><div class="fill" style="width: {{ avg|round(1) }}%"></div></div>
+    <b>{{ '%.1f'|format(avg) }}</b></div>
+  {% endfor %}
+</div>
+{% else %}<p class="empty">Деректер жоқ</p>{% endif %}
+
+<div class="two-col">
+  <div><h3>Үздік студенттер</h3>
+    <table><tr><th>Студент</th><th>Топ</th><th>Орташа</th></tr>
+      {% for n, g, a in top %}<tr><td>{{ n }}</td><td>{{ g or '-' }}</td><td>{{ '%.1f'|format(a) }}</td></tr>{% endfor %}</table></div>
+  <div><h3>Төмен нәтиже</h3>
+    <table><tr><th>Студент</th><th>Топ</th><th>Орташа</th></tr>
+      {% for n, g, a in low %}<tr><td>{{ n }}</td><td>{{ g or '-' }}</td><td>{{ '%.1f'|format(a) }}</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

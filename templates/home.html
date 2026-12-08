@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Главная — University Portal{% endblock %}
+{% block guest_content %}
+<section class="university-hero">
+    <div class="hero-background"></div>
+    <div class="hero-overlay"></div>
+
+    <div class="university-hero-content">
+        <div class="hero-label">UNIVERSITY INFORMATION SYSTEM</div>
+        <div class="hero-line"></div>
+
+        <h1>Образование.<br>Наука.<br><span>Будущее.</span></h1>
+
+        <p>
+            Единая цифровая образовательная платформа
+            для студентов, преподавателей и администрации университета.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="{{ url_for('login') }}" class="hero-primary">
+                Войти в личный кабинет <span>→</span>
+            </a>
+            <a href="#about" class="hero-secondary">Об университете</a>
+        </div>
+    </div>
+
+    <div class="hero-bottom-info">
+        <span>01 / UNIVERSITY PORTAL</span>
+        <span>ОБРАЗОВАНИЕ · ИННОВАЦИИ · РАЗВИТИЕ</span>
+    </div>
+</section>
+
+<section class="welcome-section" id="about">
+    <div class="section-heading">
+        <div class="section-label">ОБРАЗОВАТЕЛЬНАЯ СРЕДА</div>
+        <h2>Университет в цифровом пространстве</h2>
+        <p>Все необходимые учебные сервисы собраны в одной современной информационной системе.</p>
+    </div>
+
+    <div class="feature-grid">
+        <article class="feature-card">
+            <div class="feature-icon">01</div>
+            <div class="feature-line"></div>
+            <h3>Учебный процесс</h3>
+            <p>Расписание занятий, дисциплины, учебные группы и академическая информация.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon">02</div>
+            <div class="feature-line"></div>
+            <h3>Электронный журнал</h3>
+            <p>Текущие оценки, рубежный контроль, рейтинг допуска и итоговые результаты.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon">03</div>
+            <div class="feature-line"></div>
+            <h3>Академическая аналитика</h3>
+            <p>GPA, успеваемость, посещаемость и статистика учебных достижений.</p>
+        </article>
+    </div>
+</section>
+
+<section class="news-section" id="news">
+    <div class="news-heading">
+        <div>
+            <div class="section-label">UNIVERSITY NEWS</div>
+            <h2>Новости и объявления</h2>
+            <p>Последние события и важная информация университета</p>
+        </div>
+        <div class="news-count">{{ news|length }} публикации</div>
+    </div>
+
+    {% if news %}
+    <div class="news-grid">
+        {% for item in news %}
+        <article class="news-card">
+            <div class="news-image news-image-{{ loop.index }}">
+                <span>UNIVERSITY</span>
+                <div class="news-image-number">0{{ loop.index }}</div>
+            </div>
+
+            <div class="news-card-content">
+                <div class="news-card-top">
+                    <span class="news-category">{{ item.category }}</span>
+                    <span class="news-date">{{ item.date }}</span>
+                </div>
+
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+
+                <div class="news-card-footer">
+                    <span>UNIVERSITY INFORMATION</span>
+                    <span class="news-arrow">↗</span>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-news">
+        <h3>Пока нет новостей</h3>
+        <p>Новые объявления университета появятся здесь.</p>
+    </div>
+    {% endif %}
+</section>
+
+<section class="portal-access">
+    <div class="access-decoration">U</div>
+    <div class="access-content">
+        <div class="section-label">STUDENT INFORMATION SYSTEM</div>
+        <h2>Ваш учебный процесс — под контролем</h2>
+        <p>Просматривайте расписание, оценки, посещаемость и академический рейтинг в личном кабинете.</p>
+    </div>
+    <a href="{{ url_for('login') }}" class="access-button">Перейти в систему <span>→</span></a>
+</section>
+
+<section class="university-footer-info">
+    <div>
+        <div class="footer-brand-mark">U</div>
+        <strong>UNIVERSITY PORTAL</strong>
+        <p>Современная цифровая образовательная среда.</p>
+    </div>
+    <div>
+        <strong>ИНФОРМАЦИОННАЯ СИСТЕМА</strong>
+        <p>Студенты · Преподаватели · Администрация</p>
+    </div>
+    <div>
+        <strong>НАВИГАЦИЯ</strong>
+        <p><a href="#about">Об университете</a> · <a href="#news">Новости</a></p>
+    </div>
+</section>
+
+{% endblock %}

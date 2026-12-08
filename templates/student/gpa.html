@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Интегральный GPA</h2>
+    <p>Средний балл успеваемости с учетом кредитов</p>
+</div>
+
+<div class="card">
+    <h3>Ваш GPA</h3>
+
+    <div style="font-size: 36px; font-weight: bold; margin: 15px 0;">
+        {{ '%.2f'|format(gpa) if gpa is not none else '—' }}
+    </div>
+
+    <p><strong>Всего кредитов:</strong> {{ total_credits or 0 }}</p>
+    <p><strong>Завершенных дисциплин:</strong> {{ completed_subjects or 0 }}</p>
+</div>
+
+<div class="card">
+    <h3>Результаты по дисциплинам</h3>
+
+    {% if results %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Дисциплина</th>
+                    <th>Кредиты</th>
+                    <th>Итоговая оценка</th>
+                    <th>Балл GPA</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in results %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.credits }}</td>
+                    <td>
+                        {{ item.final_grade
+                           if item.final_grade is not none else '—' }}
+                    </td>
+                    <td>
+                        {{ item.grade_point
+                           if item.grade_point is not none else '—' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Пока нет данных для расчета GPA.</p>
+    {% endif %}
+</div>
+{% endblock %}

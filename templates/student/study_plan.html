@@ -1,0 +1,39 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Индивидуальный учебный план</h2>
+    <p>Список изучаемых дисциплин и количество кредитов</p>
+</div>
+
+<div class="card">
+    {% if subjects %}
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Дисциплина</th>
+                    <th>Преподаватель</th>
+                    <th>Кредиты</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in subjects %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.teacher or 'Не указан' }}</td>
+                    <td>{{ item.credits }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p><strong>Всего дисциплин:</strong> {{ subjects|length }}</p>
+    {% else %}
+        <p>Учебный план пока не сформирован.</p>
+        <p><strong>Всего кредитов:</strong> {{ total_credits }}</p>
+    {% endif %}
+</div>
+{% endblock %}

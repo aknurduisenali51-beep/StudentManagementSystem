@@ -1,0 +1,299 @@
+
+{% extends "base.html" %}
+
+{% set page_text = {
+    'ru': {
+        'title': 'Образование.',
+        'science': 'Наука.',
+        'future': 'Будущее.',
+        'hero_desc': 'Единая цифровая образовательная платформа для студентов, преподавателей и администрации университета.',
+        'login': 'Войти в личный кабинет',
+        'about': 'Об университете',
+        'education': 'ОБРАЗОВАТЕЛЬНАЯ СРЕДА',
+        'digital': 'Университет в цифровом пространстве',
+        'services': 'Все необходимые учебные сервисы собраны в одной современной информационной системе.',
+        'process': 'Учебный процесс',
+        'process_desc': 'Расписание занятий, дисциплины, учебные группы и академическая информация.',
+        'journal': 'Электронный журнал',
+        'journal_desc': 'Текущие оценки, рубежный контроль, рейтинг допуска и итоговые результаты.',
+        'analytics': 'Академическая аналитика',
+        'analytics_desc': 'GPA, успеваемость, посещаемость и статистика учебных достижений.',
+        'news': 'Новости и объявления',
+        'news_desc': 'Последние события и важная информация университета',
+        'publications': 'публикации',
+        'empty': 'Пока нет новостей',
+        'empty_desc': 'Новые объявления университета появятся здесь.',
+        'student_system': 'СТУДЕНЧЕСКАЯ ИНФОРМАЦИОННАЯ СИСТЕМА',
+        'control': 'Ваш учебный процесс — под контролем',
+        'control_desc': 'Просматривайте расписание, оценки, посещаемость и академический рейтинг в личном кабинете.',
+        'go': 'Перейти в систему',
+        'footer_desc': 'Современная цифровая образовательная среда.',
+        'system': 'ИНФОРМАЦИОННАЯ СИСТЕМА',
+        'people': 'Студенты · Преподаватели · Администрация',
+        'navigation': 'НАВИГАЦИЯ',
+        'education_innovation': 'ОБРАЗОВАНИЕ · ИННОВАЦИИ · РАЗВИТИЕ',
+        'category_news': 'НОВОСТИ',
+        'category_announcement': 'ОБЪЯВЛЕНИЯ',
+        'category_info': 'ИНФОРМАЦИЯ',
+        'information': 'UNIVERSITY INFORMATION'
+    },
+
+    'kz': {
+        'title': 'Білім.',
+        'science': 'Ғылым.',
+        'future': 'Болашақ.',
+        'hero_desc': 'Студенттерге, оқытушыларға және университет әкімшілігіне арналған бірыңғай цифрлық білім беру платформасы.',
+        'login': 'Жеке кабинетке кіру',
+        'about': 'Университет туралы',
+        'education': 'БІЛІМ БЕРУ ОРТАСЫ',
+        'digital': 'Цифрлық кеңістіктегі университет',
+        'services': 'Барлық қажетті оқу қызметтері заманауи бірыңғай ақпараттық жүйеге біріктірілген.',
+        'process': 'Оқу процесі',
+        'process_desc': 'Сабақ кестесі, пәндер, оқу топтары және академиялық ақпарат.',
+        'journal': 'Электрондық журнал',
+        'journal_desc': 'Ағымдағы бағалар, межелік бақылау, рұқсат рейтингі және қорытынды нәтижелер.',
+        'analytics': 'Академиялық талдау',
+        'analytics_desc': 'GPA, үлгерім, сабаққа қатысу және оқу жетістіктерінің статистикасы.',
+        'news': 'Жаңалықтар мен хабарландырулар',
+        'news_desc': 'Университеттің соңғы жаңалықтары мен маңызды ақпараттары',
+        'publications': 'жарияланым',
+        'empty': 'Әзірге жаңалықтар жоқ',
+        'empty_desc': 'Университеттің жаңа хабарландырулары осында жарияланады.',
+        'student_system': 'СТУДЕНТТІК АҚПАРАТТЫҚ ЖҮЙЕ',
+        'control': 'Оқу процесіңіз әрдайым бақылауда',
+        'control_desc': 'Жеке кабинеттен сабақ кестесін, бағаларды, сабаққа қатысуды және академиялық рейтингіңізді көріңіз.',
+        'go': 'Жүйеге өту',
+        'footer_desc': 'Заманауи цифрлық білім беру ортасы.',
+        'system': 'АҚПАРАТТЫҚ ЖҮЙЕ',
+        'people': 'Студенттер · Оқытушылар · Әкімшілік',
+        'navigation': 'НАВИГАЦИЯ',
+        'education_innovation': 'БІЛІМ · ИННОВАЦИЯ · ДАМУ',
+        'category_news': 'ЖАҢАЛЫҚТАР',
+        'category_announcement': 'ХАБАРЛАНДЫРУЛАР',
+        'category_info': 'АҚПАРАТ',
+        'information': 'УНИВЕРСИТЕТ АҚПАРАТЫ'
+    },
+
+    'en': {
+        'title': 'Education.',
+        'science': 'Science.',
+        'future': 'Future.',
+        'hero_desc': 'A unified digital educational platform for students, teachers and university administration.',
+        'login': 'Enter Personal Account',
+        'about': 'About University',
+        'education': 'EDUCATIONAL ENVIRONMENT',
+        'digital': 'University in the Digital Space',
+        'services': 'All essential academic services are brought together in one modern information system.',
+        'process': 'Academic Process',
+        'process_desc': 'Class schedules, subjects, study groups and academic information.',
+        'journal': 'Electronic Journal',
+        'journal_desc': 'Current grades, midterm assessments, admission ratings and final results.',
+        'analytics': 'Academic Analytics',
+        'analytics_desc': 'GPA, academic performance, attendance and achievement statistics.',
+        'news': 'News and Announcements',
+        'news_desc': 'Latest university events and important information',
+        'publications': 'publications',
+        'empty': 'No news yet',
+        'empty_desc': 'New university announcements will appear here.',
+        'student_system': 'STUDENT INFORMATION SYSTEM',
+        'control': 'Your Academic Journey Under Control',
+        'control_desc': 'View your schedule, grades, attendance and academic rating in your personal account.',
+        'go': 'Go to System',
+        'footer_desc': 'A modern digital educational environment.',
+        'system': 'INFORMATION SYSTEM',
+        'people': 'Students · Teachers · Administration',
+        'navigation': 'NAVIGATION',
+        'education_innovation': 'EDUCATION · INNOVATION · DEVELOPMENT',
+        'category_news': 'NEWS',
+        'category_announcement': 'ANNOUNCEMENTS',
+        'category_info': 'INFORMATION',
+        'information': 'UNIVERSITY INFORMATION'
+    }
+} %}
+
+{% set lang = session.get('language', 'ru') %}
+{% set t = page_text.get(lang, page_text['ru']) %}
+
+{% block title %}{{ t['news'] }} — University Portal{% endblock %}
+
+{% block guest_content %}
+
+<section class="university-hero">
+    <div class="hero-background"></div>
+    <div class="hero-overlay"></div>
+
+    <div class="university-hero-content">
+        <div class="hero-label">UNIVERSITY INFORMATION SYSTEM</div>
+        <div class="hero-line"></div>
+
+        <h1>
+            {{ t['title'] }}<br>
+            {{ t['science'] }}<br>
+            <span>{{ t['future'] }}</span>
+        </h1>
+
+        <p>{{ t['hero_desc'] }}</p>
+
+        <div class="hero-buttons">
+            <a href="{{ url_for('login') }}" class="hero-primary">
+                {{ t['login'] }} <span>→</span>
+            </a>
+
+            <a href="#about" class="hero-secondary">
+                {{ t['about'] }}
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-bottom-info">
+        <span>01 / UNIVERSITY PORTAL</span>
+        <span>{{ t['education_innovation'] }}</span>
+    </div>
+</section>
+
+<section class="welcome-section" id="about">
+
+    <div class="section-heading">
+        <div class="section-label">{{ t['education'] }}</div>
+        <h2>{{ t['digital'] }}</h2>
+        <p>{{ t['services'] }}</p>
+    </div>
+
+    <div class="feature-grid">
+
+        <article class="feature-card">
+            <div class="feature-icon">01</div>
+            <div class="feature-line"></div>
+            <h3>{{ t['process'] }}</h3>
+            <p>{{ t['process_desc'] }}</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon">02</div>
+            <div class="feature-line"></div>
+            <h3>{{ t['journal'] }}</h3>
+            <p>{{ t['journal_desc'] }}</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon">03</div>
+            <div class="feature-line"></div>
+            <h3>{{ t['analytics'] }}</h3>
+            <p>{{ t['analytics_desc'] }}</p>
+        </article>
+
+    </div>
+</section>
+
+<section class="news-section" id="news">
+
+    <div class="news-heading">
+        <div>
+            <div class="section-label">UNIVERSITY NEWS</div>
+            <h2>{{ t['news'] }}</h2>
+            <p>{{ t['news_desc'] }}</p>
+        </div>
+
+        <div class="news-count">
+            {{ news|length }} {{ t['publications'] }}
+        </div>
+    </div>
+
+    {% if news %}
+
+    <div class="news-grid">
+
+        {% for item in news %}
+
+        <article class="news-card">
+
+            <div class="news-image news-image-{{ loop.index }}">
+                <span>UNIVERSITY</span>
+                <div class="news-image-number">0{{ loop.index }}</div>
+            </div>
+
+            <div class="news-card-content">
+
+                <div class="news-card-top">
+                    <span class="news-category">
+                        {% if item.category in ['Новости', 'Жаңалықтар', 'News'] %}
+                            {{ t['category_news'] }}
+                        {% elif item.category in ['Объявления', 'Хабарландырулар', 'Announcements'] %}
+                            {{ t['category_announcement'] }}
+                        {% elif item.category in ['Информация', 'Ақпарат', 'Information'] %}
+                            {{ t['category_info'] }}
+                        {% else %}
+                            {{ item.category }}
+                        {% endif %}
+                    </span>
+
+                    <span class="news-date">{{ item.date }}</span>
+                </div>
+
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+
+                <div class="news-card-footer">
+                    <span>{{ t['information'] }}</span>
+                    <span class="news-arrow">↗</span>
+                </div>
+
+            </div>
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-news">
+        <h3>{{ t['empty'] }}</h3>
+        <p>{{ t['empty_desc'] }}</p>
+    </div>
+
+    {% endif %}
+
+</section>
+
+<section class="portal-access">
+
+    <div class="access-decoration">U</div>
+
+    <div class="access-content">
+        <div class="section-label">{{ t['student_system'] }}</div>
+        <h2>{{ t['control'] }}</h2>
+        <p>{{ t['control_desc'] }}</p>
+    </div>
+
+    <a href="{{ url_for('login') }}" class="access-button">
+        {{ t['go'] }} <span>→</span>
+    </a>
+
+</section>
+
+<section class="university-footer-info">
+
+    <div>
+        <div class="footer-brand-mark">U</div>
+        <strong>UNIVERSITY PORTAL</strong>
+        <p>{{ t['footer_desc'] }}</p>
+    </div>
+
+    <div>
+        <strong>{{ t['system'] }}</strong>
+        <p>{{ t['people'] }}</p>
+    </div>
+
+    <div>
+        <strong>{{ t['navigation'] }}</strong>
+        <p>
+            <a href="#about">{{ t['about'] }}</a>
+            ·
+            <a href="#news">{{ t['news'] }}</a>
+        </p>
+    </div>
+
+</section>
+
+{% endblock %}

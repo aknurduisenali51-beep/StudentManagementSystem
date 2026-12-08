@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card narrow">
+  <h2>{{ 'Сабақты өзгерту' if lesson else 'Жаңа сабақ' }}</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% set cur_subj = form.get('subject_id', lesson.subject_id if lesson else '')|string %}
+    {% set cur_type = form.get('lesson_type', lesson.lesson_type if lesson else 'lecture') %}
+    {% set cur_teacher = form.get('teacher_id', (lesson.teacher_id if lesson and lesson.teacher_id else ''))|string %}
+    {% set cur_day = form.get('weekday', lesson.weekday if lesson else 1)|string %}
+    {% set cur_sub = form.get('subgroup', (lesson.subgroup if lesson and lesson.subgroup else ''))|string %}
+    <label>Пән
+      <select name="subject_id" required>
+        {% for s in subjects %}<option value="{{ s.id }}" {{ 'selected' if cur_subj == s.id|string }}>{{ s.name }}</option>{% endfor %}
+      </select></label>
+    <label>Сабақ түрі
+      <select name="lesson_type" required>
+        {% for k, v in LESSON_TYPES.items() %}<option value="{{ k }}" {{ 'selected' if cur_type == k }}>{{ v }}</option>{% endfor %}
+      </select></label>
+    <label>Оқытушы
+      <select name="teacher_id">
+        <option value="">Тағайындалмаған</option>
+        {% for t in teachers %}<option value="{{ t.id }}" {{ 'selected' if cur_teacher == t.id|string }}>{{ t.name }}</option>{% endfor %}
+      </select></label>
+    <label>Топ
+      <input name="group_name" list="groups" value="{{ form.get('group_name', lesson.group_name if lesson else '') }}" required>
+      <datalist id="groups">{% for g in groups %}<option value="{{ g }}">{% endfor %}</datalist></label>
+    <label>Топша (лекция үшін бос қалдырыңыз, лаб/практикаға 1, 2, 3...)
+      <select name="subgroup">
+        <option value="">Бүкіл топ</option>
+        {% for n in range(1, 6) %}<option value="{{ n }}" {{ 'selected' if cur_sub == n|string }}>{{ n }}-топша</option>{% endfor %}
+      </select></label>
+    <label>Апта күні
+      <select name="weekday" required>
+        {% for k, v in WEEKDAYS.items() %}<option value="{{ k }}" {{ 'selected' if cur_day == k|string }}>{{ v }}</option>{% endfor %}
+      </select></label>
+    <label>Басталуы <input type="time" name="start_time" value="{{ form.get('start_time', lesson.start_time if lesson else '09:00') }}" required></label>
+    <label>Аяқталуы <input type="time" name="end_time" value="{{ form.get('end_time', lesson.end_time if lesson else '10:30') }}" required></label>
+    <label>Кабинет <input name="room" maxlength="20" value="{{ form.get('room', lesson.room if lesson else '') or '' }}"></label>
+    <button class="btn">Сақтау</button>
+    <a class="btn btn-light" href="{{ url_for('lessons') }}">Болдырмау</a>
+  </form>
+</div>
+{% endblock %}

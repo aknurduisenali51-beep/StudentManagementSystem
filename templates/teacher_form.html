@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card narrow">
+  <h2>{{ 'Оқытушыны өзгерту' if teacher else 'Жаңа оқытушы' }}</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Аты-жөні <input name="name" value="{{ form.get('name', teacher.name if teacher else '') }}" required></label>
+    <label>Email <input type="email" name="email" value="{{ form.get('email', teacher.email if teacher else '') }}" required></label>
+    <label>Телефон <input name="phone" value="{{ form.get('phone', teacher.phone if teacher else '') or '' }}"></label>
+    <label>Кафедра <input name="department" value="{{ form.get('department', teacher.department if teacher else '') or '' }}"></label>
+    <label>Пароль {{ '(өзгертпесеңіз бос қалдырыңыз)' if teacher else '(кемінде 6)' }}
+      <input type="password" name="password" {{ '' if teacher else 'required' }} minlength="6"></label>
+    <button class="btn">Сақтау</button>
+    <a class="btn btn-light" href="{{ url_for('teachers') }}">Болдырмау</a>
+  </form>
+</div>
+{% endblock %}

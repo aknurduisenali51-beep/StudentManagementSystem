@@ -1,0 +1,112 @@
+
+{% extends 'base.html' %}
+{% block title %}Расписание{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div>
+            <h2>Моё расписание</h2>
+            <p class="muted">Апталық сабақтар күнтізбесі</p>
+        </div>
+
+        {% if role == 'admin' %}
+        <a class="btn" href="{{ url_for('add_lesson') }}">+ Добавить занятие</a>
+        {% endif %}
+    </div>
+
+    {% if role != 'student' %}
+    <form class="filters" method="get">
+        <select name="group">
+            <option value="">Все группы</option>
+            {% for g in groups %}
+            <option value="{{ g }}" {% if group == g %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="lesson_type">
+            <option value="">Все типы занятий</option>
+            {% for k, v in LESSON_TYPES.items() %}
+            <option value="{{ k }}" {% if ltype == k %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+        </select>
+
+        <button class="btn">Фильтр</button>
+        <a class="btn btn-light" href="{{ url_for('lessons') }}">Сбросить</a>
+    </form>
+    {% endif %}
+
+    {% set day_names = {
+        1:'Понедельник',
+        2:'Вторник',
+        3:'Среда',
+        4:'Четверг',
+        5:'Пятница',
+        6:'Суббота',
+        7:'Воскресенье'
+    } %}
+
+    <div class="calendar-grid">
+        {% for day, day_name in day_names.items() %}
+        <section class="calendar-day">
+            <div class="calendar-day-title">{{ day_name }}</div>
+
+            {% set day_lessons = lessons|selectattr('weekday', 'equalto', day)|list %}
+
+            {% if day_lessons %}
+                {% for lesson in day_lessons %}
+                <article class="calendar-lesson">
+                    <div class="calendar-time">
+                        {{ lesson.start_time }} – {{ lesson.end_time }}
+                    </div>
+
+                    <strong>{{ lesson.subject.name }}</strong>
+
+                    <span class="chip">{{ lesson.type_label }}</span>
+
+                    <div class="muted">
+                        {{ lesson.group_name }}
+                        {% if lesson.subgroup %}
+                        · {{ lesson.subgroup }}-подгруппа
+                        {% endif %}
+                    </div>
+
+                    <div class="muted">
+                        Кабинет: {{ lesson.room or '—' }}
+                    </div>
+
+                    <div class="muted">
+                        Преподаватель:
+                        {{ lesson.teacher.name if lesson.teacher else '—' }}
+                    </div>
+
+                    <a class="btn btn-light btn-small"
+                       href="{{ url_for('lesson_detail', id=lesson.id) }}">
+                        Открыть
+                    </a>
+
+                    {% if role == 'admin' %}
+                    <div class="calendar-actions">
+                        <a class="btn btn-small"
+                           href="{{ url_for('edit_lesson', id=lesson.id) }}">
+                            Изменить
+                        </a>
+
+                        <form method="post"
+                              action="{{ url_for('delete_lesson', id=lesson.id) }}"
+                              onsubmit="return confirm('Удалить занятие?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-danger btn-small">Удалить</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            {% else %}
+                <div class="calendar-empty">Нет занятий</div>
+            {% endif %}
+        </section>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

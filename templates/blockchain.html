@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2 class="mb-1">Blockchain жүйесі</h2>
+        <p class="text-muted mb-0">
+            Студент бағаларының өзгермейтіндігін тексеру
+        </p>
+    </div>
+
+    {% if is_valid %}
+        <div class="alert alert-success">
+            <strong>Blockchain дұрыс!</strong>
+            Барлық блоктардың хэштері мен байланыстары тексеруден өтті.
+        </div>
+    {% else %}
+        <div class="alert alert-danger">
+            <strong>Қате анықталды!</strong>
+            Blockchain тізбегінде сәйкессіздік бар.
+        </div>
+    {% endif %}
+
+    <h5 class="mb-3">Blockchain блоктары</h5>
+
+    {% if blocks %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Блок №</th>
+                    <th>Grade ID</th>
+                    <th>Студент ID</th>
+                    <th>Пән ID</th>
+                    <th>Баға</th>
+                    <th>Уақыты</th>
+                    <th>Previous Hash</th>
+                    <th>Block Hash</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for block in blocks %}
+                <tr>
+                    <td>{{ block.id }}</td>
+                    <td>{{ block.grade_id }}</td>
+                    <td>{{ block.student_id }}</td>
+                    <td>{{ block.subject_id }}</td>
+                    <td>{{ block.grade_value }}</td>
+                    <td>{{ block.timestamp }}</td>
+                    <td>
+                        <small style="word-break:break-all; font-family:monospace;">
+                            {{ block.previous_hash }}
+                        </small>
+                    </td>
+                    <td>
+                        <small style="word-break:break-all; font-family:monospace;">
+                            {{ block.block_hash }}
+                        </small>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <h5>Blockchain блоктары жоқ</h5>
+                <p class="text-muted mb-0">
+                    Алдымен студентке баға енгізіңіз.
+                </p>
+            </div>
+        </div>
+    {% endif %}
+
+    <a href="{{ url_for('grades') }}" class="btn btn-secondary mt-3">
+        Бағаларға оралу
+    </a>
+
+</div>
+{% endblock %}

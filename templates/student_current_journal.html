@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+
+{% block title %}Журнал текущей успеваемости{% endblock %}
+{% block page_heading %}Журнал текущей успеваемости{% endblock %}
+
+{% block content %}
+
+<style>
+    .current-journal {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 12px rgba(0,0,0,.05);
+    }
+
+    .journal-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        margin-bottom: 20px;
+        color: #465267;
+    }
+
+    .journal-info div {
+        min-width: 180px;
+    }
+
+    .journal-info strong {
+        display: block;
+        color: #202b3c;
+        margin-bottom: 5px;
+    }
+
+    .journal-scroll {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e2e7ef;
+        border-radius: 8px;
+    }
+
+    .current-table {
+        border-collapse: collapse;
+        min-width: 1900px;
+        width: 100%;
+        font-size: 12px;
+    }
+
+    .current-table th,
+    .current-table td {
+        border: 1px solid #e0e5ed;
+        padding: 9px 8px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .current-table thead th {
+        background: #edf2f8;
+        color: #26364d;
+        font-weight: 600;
+    }
+
+    .current-table .period {
+        background: #dce8f7;
+        font-size: 13px;
+    }
+
+    .current-table tbody tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    .current-table tbody tr:hover {
+        background: #eef5ff;
+    }
+
+    .current-table .subject-cell {
+        min-width: 190px;
+        text-align: left;
+        white-space: normal;
+        font-weight: 600;
+    }
+
+    .current-table .teacher-cell {
+        min-width: 150px;
+        white-space: normal;
+    }
+
+    .current-table .flow-cell {
+        min-width: 120px;
+    }
+
+    .current-table .result-cell {
+        background: #f0f5fc;
+        font-weight: 700;
+    }
+
+    .current-table .final-cell {
+        background: #e6f4ec;
+        font-weight: 700;
+    }
+
+    .journal-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin: 18px 0;
+    }
+
+    .journal-summary .summary-item {
+        padding: 14px 18px;
+        background: #f4f7fb;
+        border-radius: 8px;
+        min-width: 150px;
+    }
+
+    .summary-item span {
+        display: block;
+        color: #68758a;
+        font-size: 12px;
+    }
+
+    .summary-item strong {
+        display: block;
+        margin-top: 5px;
+        font-size: 21px;
+        color: #26364d;
+    }
+
+    .empty-journal {
+        padding: 35px;
+        text-align: center;
+        color: #778196;
+    }
+</style>
+
+<div class="current-journal">
+
+    <h2>Журнал текущей успеваемости</h2>
+
+    <div class="journal-info">
+        <div>
+            <strong>Обучающийся</strong>
+            {{ student.name }}
+        </div>
+
+        <div>
+            <strong>Учебная группа</strong>
+            {{ student.group_name or '—' }}
+        </div>
+
+        <div>
+            <strong>Специальность</strong>
+            {{ student.specialty or '—' }}
+        </div>
+
+        <div>
+            <strong>Учебный год</strong>
+            2026 – 2027
+        </div>
+
+        <div>
+            <strong>Академический период</strong>
+            1
+        </div>
+    </div>
+
+    <div class="journal-summary">
+        <div class="summary-item">
+            <span>Средний балл</span>
+            <strong>
+                {{ '%.2f'|format(avg) if avg is not none else '—' }}
+            </strong>
+        </div>
+
+        <div class="summary-item">
+            <span>Количество дисциплин</span>
+            <strong>{{ journal_rows|length }}</strong>
+        </div>
+
+        <div class="summary-item">
+            <span>Пропуски НБ</span>
+            <strong>{{ total_nb }}</strong>
+        </div>
+    </div>
+
+    {% if journal_rows %}
+
+    <div class="journal-scroll">
+        <table class="current-table">
+
+            <thead>
+                <tr>
+                    <th rowspan="2">№</th>
+                    <th rowspan="2">Дисциплина</th>
+                    <th rowspan="2">Учебный поток</th>
+                    <th rowspan="2">Преподаватель</th>
+
+                    <th colspan="11" class="period">
+                        Первый академический период
+                    </th>
+
+                    <th colspan="10" class="period">
+                        Второй академический период
+                    </th>
+
+                    <th rowspan="2">Общий рейтинг</th>
+                    <th rowspan="2">Рейтинг допуска</th>
+                    <th rowspan="2">Итоговый контроль</th>
+                    <th rowspan="2">Итоговая оценка</th>
+                </tr>
+
+                <tr>
+                    {% for week in range(1, 9) %}
+                        <th>{{ week }} нед.</th>
+                    {% endfor %}
+
+                    <th>СРО1</th>
+                    <th>РК1</th>
+                    <th>ТК1</th>
+
+                    {% for week in range(9, 16) %}
+                        <th>{{ week }} нед.</th>
+                    {% endfor %}
+
+                    <th>СРО2</th>
+                    <th>РК2</th>
+                    <th>ТК2</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in journal_rows %}
+                    {% set lesson = row.lesson %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+
+                        <td class="subject-cell">
+                            {{ lesson.subject.name if lesson.subject else '—' }}
+                        </td>
+
+                        <td class="flow-cell">
+                            {{ lesson.type_label }}
+                            {% if lesson.subgroup %}
+                                <br>
+                                <small>{{ lesson.subgroup }}-подгруппа</small>
+                            {% endif %}
+                        </td>
+
+                        <td class="teacher-cell">
+                            {{ lesson.teacher.name if lesson.teacher else '—' }}
+                        </td>
+
+                        {% for week in range(1, 9) %}
+                            <td>
+                                {{ row.weeks.get(week) if row.weeks.get(week) is not none else '—' }}
+                            </td>
+                        {% endfor %}
+
+                        <td>{{ row.sro1 if row.sro1 is not none else '—' }}</td>
+                        <td>{{ row.rk1 if row.rk1 is not none else '—' }}</td>
+                        <td class="result-cell">
+                            {{ row.tk1 if row.tk1 is not none else '—' }}
+                        </td>
+
+                        {% for week in range(9, 16) %}
+                            <td>
+                                {{ row.weeks.get(week) if row.weeks.get(week) is not none else '—' }}
+                            </td>
+                        {% endfor %}
+
+                        <td>{{ row.sro2 if row.sro2 is not none else '—' }}</td>
+                        <td>{{ row.rk2 if row.rk2 is not none else '—' }}</td>
+                        <td class="result-cell">
+                            {{ row.tk2 if row.tk2 is not none else '—' }}
+                        </td>
+
+                        <td class="result-cell">
+                            {{ row.total_rating if row.total_rating is not none else '—' }}
+                        </td>
+
+                        <td>
+                            {{ row.admission if row.admission is not none else '—' }}
+                        </td>
+
+                        <td>
+                            {{ row.final_grade if row.final_grade is not none else '—' }}
+                        </td>
+
+                        <td class="final-cell">
+                            {{ row.final_grade if row.final_grade is not none else '—' }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-journal">
+        <h3>Данные журнала отсутствуют</h3>
+        <p>Для вашей группы пока не добавлены дисциплины.</p>
+    </div>
+
+    {% endif %}
+
+    <p style="margin-top:15px;color:#7b8494;font-size:12px;">
+        Для просмотра всех оценок используйте горизонтальную прокрутку таблицы.
+    </p>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,174 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Электронный журнал{% endblock %}
+{% block page_heading %}Электронный журнал{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <div class="row">
+        <div>
+            <h2>Электронный журнал</h2>
+            <p class="muted">Оценки и посещаемость студентов</p>
+        </div>
+
+        {% if session.role == 'teacher' %}
+            <a class="btn" href="{{ url_for('lessons') }}">Мои занятия</a>
+        {% else %}
+            <span class="badge">Режим просмотра</span>
+        {% endif %}
+    </div>
+
+    <form method="get" class="filters">
+        <input
+            name="q"
+            placeholder="Поиск по имени студента"
+            value="{{ search }}"
+        >
+
+        <select name="subject_id">
+            <option value="">Все предметы</option>
+            {% for s in subjects %}
+                <option value="{{ s.id }}"
+                    {% if subject_id == s.id %}selected{% endif %}>
+                    {{ s.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="lesson_type">
+            <option value="">Все типы занятий</option>
+            {% for k, v in LESSON_TYPES.items() %}
+                <option value="{{ k }}"
+                    {% if k == ltype %}selected{% endif %}>
+                    {{ v }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button class="btn" type="submit">Применить</button>
+        <a class="btn btn-light" href="{{ url_for('grades') }}">Сбросить</a>
+    </form>
+
+    <div class="cards">
+        <div class="stat">
+            <h3>Записей в журнале</h3>
+            <div class="num">{{ grades|length }}</div>
+        </div>
+        <div class="stat">
+            <h3>Обычные оценки</h3>
+            <div class="num">
+                {{ grades|selectattr('absent', 'equalto', false)|list|length }}
+            </div>
+        </div>
+        <div class="stat">
+            <h3>Пропуски НБ</h3>
+            <div class="num">
+                {{ grades|selectattr('absent', 'equalto', true)|list|length }}
+            </div>
+        </div>
+    </div>
+
+    {% if grades %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Студент</th>
+                    <th>Группа</th>
+                    <th>Предмет</th>
+                    <th>Тип занятия</th>
+                    <th>Преподаватель</th>
+                    <th>Оценка</th>
+                    {% if session.role == 'teacher' %}
+                        <th>Действия</th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for g in grades %}
+                <tr>
+                    <td>
+                        {{ g.date.strftime('%d.%m.%Y') if g.date else '—' }}
+                    </td>
+
+                    <td><strong>{{ g.student.name }}</strong></td>
+
+                    <td>{{ g.lesson.audience_label if g.lesson else '—' }}</td>
+
+                    <td>
+                        {{ g.lesson.subject.name
+                           if g.lesson and g.lesson.subject else '—' }}
+                    </td>
+
+                    <td>
+                        {% if g.lesson %}
+                            <span class="type type-{{ g.lesson.lesson_type }}">
+                                {{ g.lesson.type_label }}
+                            </span>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ g.lesson.teacher.name
+                           if g.lesson and g.lesson.teacher else '—' }}
+                    </td>
+
+                    <td>
+                        {% if g.absent %}
+                            <span class="nb">НБ</span>
+                        {% elif g.grade is not none %}
+                            <strong>{{ g.grade }}</strong>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    {% if session.role == 'teacher' %}
+                    <td class="actions">
+                        <a
+                            class="btn btn-small"
+                            href="{{ url_for('edit_grade', id=g.id) }}">
+                            Изменить
+                        </a>
+
+                        <form
+                            method="post"
+                            action="{{ url_for('delete_grade', id=g.id) }}"
+                            class="inline"
+                            onsubmit="return confirm('Удалить эту запись?')">
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}"
+                            >
+
+                            <button class="btn btn-small btn-danger" type="submit">
+                                Удалить
+                            </button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="muted">Показаны последние 500 записей.</p>
+
+    {% else %}
+        <div class="empty">
+            <h3>Записей пока нет</h3>
+            <p>Попробуйте изменить фильтры или проверьте журнал занятий.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

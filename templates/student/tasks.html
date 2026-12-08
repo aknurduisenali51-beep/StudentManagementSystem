@@ -1,0 +1,48 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Задания</h2>
+    <p>Задания от преподавателей и сроки их выполнения</p>
+</div>
+
+<div class="card">
+    {% if tasks %}
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Дисциплина</th>
+                    <th>Название задания</th>
+                    <th>Описание</th>
+                    <th>Преподаватель</th>
+                    <th>Срок сдачи</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ task.subject.name }}</td>
+                    <td>{{ task.title }}</td>
+                    <td>{{ task.description or '—' }}</td>
+                    <td>
+                        {{ task.teacher.name if task.teacher else 'Не указан' }}
+                    </td>
+                    <td>
+                        {{ task.deadline.strftime('%d.%m.%Y %H:%M')
+                           if task.deadline else 'Не указан' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>На данный момент заданий нет.</p>
+    {% endif %}
+</div>
+print("Студент тобы:", student.group_name)
+print("Студент топшасы:", student.subgroup)
+print("Барлық тапсырма саны:", Task.query.count())
+{% endblock %}

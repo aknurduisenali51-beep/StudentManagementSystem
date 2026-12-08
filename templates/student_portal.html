@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Жеке кабинет — University Portal{% endblock %}
+{% block page_heading %}Студенттің жеке кабинеті{% endblock %}
+
+{% block content %}
+
+<style>
+.portal-welcome {
+    padding: 28px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #263b63, #496b9e);
+    color: white;
+    margin-bottom: 24px;
+}
+.portal-welcome h1 {
+    margin: 10px 0;
+}
+.portal-welcome p {
+    margin-bottom: 0;
+    opacity: .9;
+}
+.portal-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 28px;
+}
+.portal-stat {
+    padding: 20px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+.portal-stat strong {
+    display: block;
+    font-size: 26px;
+    margin-top: 8px;
+}
+.portal-modules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+}
+.portal-module {
+    display: block;
+    padding: 20px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: .2s;
+}
+.portal-module:hover {
+    transform: translateY(-3px);
+    border-color: #496b9e;
+}
+.portal-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+.portal-module h3 {
+    margin: 0 0 8px;
+}
+.portal-module p {
+    color: #777;
+    font-size: 13px;
+    margin: 0;
+}
+.portal-heading {
+    margin: 28px 0 15px;
+}
+</style>
+
+<section class="portal-welcome">
+    <div>STUDENT INFORMATION SYSTEM</div>
+    <h1>Қош келдіңіз, {{ student.name }}!</h1>
+    <p>
+        {{ student.group_name or 'Топ көрсетілмеген' }}
+        {% if student.specialty %}
+        · {{ student.specialty }}
+        {% endif %}
+    </p>
+</section>
+
+<div class="portal-stats">
+    <div class="portal-stat">
+        <span>Менің пәндерім</span>
+        <strong>{{ my_lessons|map(attribute='subject_id')|unique|list|length }}</strong>
+    </div>
+
+    <div class="portal-stat">
+        <span>Сабақтар саны</span>
+        <strong>{{ my_lessons|length }}</strong>
+    </div>
+
+    <div class="portal-stat">
+        <span>Қойылған бағалар</span>
+        <strong>{{ grades_count }}</strong>
+    </div>
+
+    <div class="portal-stat">
+        <span>НБ саны</span>
+        <strong>{{ absence_count }}</strong>
+    </div>
+
+    <div class="portal-stat">
+        <span>Орташа балл</span>
+        <strong>{{ '%.1f'|format(avg) if avg is not none else '—' }}</strong>
+    </div>
+</div>
+
+<h2 class="portal-heading">Моя учебная информация</h2>
+
+<p>Выберите нужный раздел в меню слева для просмотра учебной информации.</p>
+
+<h2 class="portal-heading">Бүгінгі сабақтар</h2>
+
+<div class="dashboard-panel">
+    {% if today_lessons %}
+    <table>
+        <tr>
+            <th>Уақыты</th>
+            <th>Пән</th>
+            <th>Түрі</th>
+            <th>Оқытушы</th>
+            <th>Аудитория</th>
+        </tr>
+
+        {% for lesson in today_lessons %}
+        <tr>
+            <td>{{ lesson.start_time }} – {{ lesson.end_time }}</td>
+            <td>{{ lesson.subject.name }}</td>
+            <td>{{ lesson.type_label }}</td>
+            <td>{{ lesson.teacher.name if lesson.teacher else '—' }}</td>
+            <td>{{ lesson.room or '—' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">Бүгін сабақ жоқ.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

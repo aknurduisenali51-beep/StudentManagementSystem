@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Тіркелу{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Студент тіркелуі</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Аты-жөні <input name="name" value="{{ form.get('name','') }}" required></label>
+    <label>Email <input type="email" name="email" value="{{ form.get('email','') }}" required></label>
+    <label>Телефон <input name="phone" value="{{ form.get('phone','') }}"></label>
+    <label>Топ <input name="group_name" value="{{ form.get('group_name','') }}"></label>
+    <label>Мамандық <input name="specialty" value="{{ form.get('specialty','') }}"></label>
+    <label>Пароль (кемінде 6) <input type="password" name="password" required minlength="6"></label>
+    <label>Парольді қайталаңыз <input type="password" name="confirm" required></label>
+    <button class="btn">Тіркелу</button>
+  </form>
+  <p><a href="{{ url_for('login') }}">Кіру бетіне оралу</a></p>
+</div>
+{% endblock %}

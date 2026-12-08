@@ -1,0 +1,111 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Мой профиль{% endblock %}
+{% block page_heading %}Мой профиль{% endblock %}
+
+{% block content %}
+
+<h2>Профиль</h2>
+
+<div class="two-col">
+
+    <div class="card">
+        <h3>Мәліметтер</h3>
+
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="info">
+
+            <label>
+                Аты-жөні
+                <input name="name" value="{{ user.name or '' }}" required>
+            </label>
+
+            <label>
+                Email
+                <input value="{{ user.email or '' }}" disabled>
+            </label>
+
+            <label>
+                Рөл
+                <input value="{{ user.role }}" disabled>
+            </label>
+
+            {% if obj %}
+                <label>
+                    Телефон
+                    <input name="phone" value="{{ obj.phone or '' }}">
+                </label>
+            {% endif %}
+
+            {% if user.role == 'student' %}
+                {% if obj %}
+                    <label>
+                        Топ
+                        <input value="{{ obj.group_name or '-' }}" disabled>
+                    </label>
+
+                    <label>
+                        Мамандық
+                        <input value="{{ obj.specialty or '-' }}" disabled>
+                    </label>
+
+                    <label>
+                        Топша
+                        <input value="{{ obj.subgroup or 1 }}" disabled>
+                    </label>
+                {% else %}
+                    <p class="alert warning">
+                        Студент профилі аккаунтқа байланыстырылмаған.
+                        Әкімшіге хабарласыңыз.
+                    </p>
+                {% endif %}
+
+            {% elif user.role == 'teacher' %}
+                {% if obj %}
+                    <label>
+                        Кафедра
+                        <input value="{{ obj.department or '-' }}" disabled>
+                    </label>
+                {% else %}
+                    <p class="alert warning">
+                        Оқытушы профилі аккаунтқа байланыстырылмаған.
+                        Әкімшіге хабарласыңыз.
+                    </p>
+                {% endif %}
+            {% endif %}
+
+            <button type="submit" class="btn">Сақтау</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Парольді өзгерту</h3>
+
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="password">
+
+            <label>
+                Ескі пароль
+                <input type="password" name="old_password" required>
+            </label>
+
+            <label>
+                Жаңа пароль
+                <input type="password" name="new_password" minlength="6" required>
+            </label>
+
+            <label>
+                Қайталаңыз
+                <input type="password" name="confirm" required>
+            </label>
+
+            <button type="submit" class="btn">Өзгерту</button>
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

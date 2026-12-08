@@ -1,0 +1,45 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Транскрипт{% endblock %}
+{% block page_heading %}Транскрипт{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Транскрипт</h2>
+    <p>Академические результаты по дисциплинам</p>
+</div>
+
+<div class="card">
+    {% if results %}
+    <table>
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Дисциплина</th>
+                <th>Кредиты</th>
+                <th>Рейтинг 1</th>
+                <th>Рейтинг 2</th>
+                <th>Итоговая оценка</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in results %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.credits }}</td>
+                <td>{{ item.tk1 if item.tk1 is not none else '—' }}</td>
+                <td>{{ item.tk2 if item.tk2 is not none else '—' }}</td>
+                <td>
+                    {{ item.final_grade if item.final_grade is not none else 'Не выставлена' }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Данные транскрипта пока отсутствуют.</p>
+    {% endif %}
+</div>
+{% endblock %}

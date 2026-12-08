@@ -1,0 +1,320 @@
+
+{% extends 'base.html' %}
+
+{% set lang = session.get('language', 'ru') %}
+
+{% set d = {
+'ru': {
+'title':'Главная панель',
+'welcome':'Добро пожаловать',
+'user':'пользователь',
+'admin_desc':'Управляйте учебным процессом и следите за основными показателями университета.',
+'teacher_desc':'Здесь собрана информация о ваших занятиях, группах и успеваемости студентов.',
+'student_desc':'Здесь вы можете просматривать расписание, оценки и свою успеваемость.',
+'news':'Новости и объявления',
+'news_desc':'Последние события и важная информация университета',
+'empty_news':'Пока нет новостей.',
+'overview':'Общая статистика',
+'overview_desc':'Основные показатели учебного процесса',
+'average':'Средний балл',
+'analytics':'Показатели университета',
+'analytics_desc':'Статистика учебного процесса',
+'today':'Сегодняшние занятия',
+'today_desc':'Ваше расписание на сегодняшний день',
+'time':'Время','subject':'Предмет','type':'Тип',
+'group':'Группа','teacher':'Преподаватель','room':'Аудитория',
+'open':'Открыть','no_lessons':'Сегодня занятий нет',
+'teacher_section':'Раздел преподавателя',
+'my_lessons':'Мои занятия','grades':'Журнал оценок',
+'student_section':'Раздел студента',
+'my_subjects':'Мои предметы и оценки',
+'schedule':'Расписание','performance':'Успеваемость'
+},
+'kz': {
+'title':'Басты панель',
+'welcome':'Қош келдіңіз',
+'user':'пайдаланушы',
+'admin_desc':'Оқу процесін басқарыңыз және университеттің негізгі көрсеткіштерін бақылаңыз.',
+'teacher_desc':'Мұнда сабақтарыңыз, топтарыңыз және студенттердің үлгерімі туралы ақпарат жинақталған.',
+'student_desc':'Мұнда сабақ кестесін, бағаларыңызды және үлгеріміңізді көре аласыз.',
+'news':'Жаңалықтар мен хабарландырулар',
+'news_desc':'Университеттің соңғы жаңалықтары мен маңызды ақпараты',
+'empty_news':'Әзірге жаңалықтар жоқ.',
+'overview':'Жалпы статистика',
+'overview_desc':'Оқу процесінің негізгі көрсеткіштері',
+'average':'Орташа балл',
+'analytics':'Университет көрсеткіштері',
+'analytics_desc':'Оқу процесінің статистикасы',
+'today':'Бүгінгі сабақтар',
+'today_desc':'Бүгінгі сабақ кестеңіз',
+'time':'Уақыты','subject':'Пән','type':'Сабақ түрі',
+'group':'Топ','teacher':'Оқытушы','room':'Кабинет',
+'open':'Ашу','no_lessons':'Бүгін сабақ жоқ',
+'teacher_section':'Оқытушы бөлімі',
+'my_lessons':'Менің сабақтарым','grades':'Бағалар журналы',
+'student_section':'Студент бөлімі',
+'my_subjects':'Пәндерім мен бағаларым',
+'schedule':'Сабақ кестесі','performance':'Үлгерім'
+},
+'en': {
+'title':'Dashboard',
+'welcome':'Welcome',
+'user':'user',
+'admin_desc':'Manage the academic process and monitor the university’s key performance indicators.',
+'teacher_desc':'Here you can find information about your classes, groups and student performance.',
+'student_desc':'Here you can view your schedule, grades and academic progress.',
+'news':'News and Announcements',
+'news_desc':'Latest events and important university information',
+'empty_news':'There are no news yet.',
+'overview':'General Statistics',
+'overview_desc':'Key indicators of the academic process',
+'average':'Average Grade',
+'analytics':'University Indicators',
+'analytics_desc':'Academic process statistics',
+'today':'Today’s Classes',
+'today_desc':'Your schedule for today',
+'time':'Time','subject':'Subject','type':'Class Type',
+'group':'Group','teacher':'Teacher','room':'Room',
+'open':'Open','no_lessons':'No classes today',
+'teacher_section':'Teacher Workspace',
+'my_lessons':'My Classes','grades':'Grade Journal',
+'student_section':'Student Workspace',
+'my_subjects':'My Subjects and Grades',
+'schedule':'Schedule','performance':'Academic Progress'
+}
+} %}
+
+{% block title %}{{ d[lang]['title'] }} — University Portal{% endblock %}
+{% block page_heading %}{{ d[lang]['title'] }}{% endblock %}
+
+{% block content %}
+
+<!-- Приветствие -->
+<section class="dashboard-welcome">
+    <div class="welcome-label">UNIVERSITY INFORMATION SYSTEM</div>
+
+    <h1>{{ d[lang]['welcome'] }}, {{ session.get('name', d[lang]['user']) }}!</h1>
+
+    <p>
+        {% if session.role == 'admin' %}
+            {{ d[lang]['admin_desc'] }}
+        {% elif session.role == 'teacher' %}
+            {{ d[lang]['teacher_desc'] }}
+        {% else %}
+            {{ d[lang]['student_desc'] }}
+        {% endif %}
+    </p>
+</section>
+
+
+<!-- Новости университета -->
+{% if session.role == 'admin' %}
+<section class="news-section" id="university-news">
+
+    <div class="dashboard-section-heading">
+        <div class="section-label">UNIVERSITY NEWS</div>
+        <h2>{{ d[lang]['news'] }}</h2>
+        <p>{{ d[lang]['news_desc'] }}</p>
+    </div>
+
+    {% if news %}
+    <div class="news-grid">
+        {% for item in news %}
+        <article class="news-card">
+
+            <div class="news-image news-image-{{ loop.index }}">
+                <span>UNIVERSITY</span>
+                <span class="news-image-number">0{{ loop.index }}</span>
+            </div>
+
+            <div class="news-card-content">
+                <div class="news-card-top">
+                    <span class="news-category">{{ item.category }}</span>
+                    <span class="news-date">{{ item.date }}</span>
+                </div>
+
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+            </div>
+
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="empty">{{ d[lang]['empty_news'] }}</p>
+    {% endif %}
+
+</section>
+{% endif %}
+
+
+<!-- Статистика администратора -->
+{% if session.role == 'admin' %}
+<section class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <div class="section-label">ACADEMIC OVERVIEW</div>
+        <h2>{{ d[lang]['overview'] }}</h2>
+        <p>{{ d[lang]['overview_desc'] }}</p>
+    </div>
+
+    <div class="dashboard-stat-grid">
+
+        {% for label, value in stats.items() %}
+        <div class="dashboard-stat-card">
+            <div class="stat-label">{{ label }}</div>
+            <div class="stat-value">{{ value }}</div>
+        </div>
+        {% endfor %}
+
+        <div class="dashboard-stat-card">
+            <div class="stat-label">{{ d[lang]['average'] }}</div>
+            <div class="stat-value">
+                {{ '%.1f'|format(avg) if avg is not none else '-' }}
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- Аналитика -->
+<section class="dashboard-section">
+    <div class="dashboard-panel">
+
+        <div class="dashboard-section-heading">
+            <div class="section-label">UNIVERSITY ANALYTICS</div>
+            <h2>{{ d[lang]['analytics'] }}</h2>
+            <p>{{ d[lang]['analytics_desc'] }}</p>
+        </div>
+
+        <div class="dashboard-chart">
+            <canvas
+                id="universityStatsChart"
+                data-labels='{{ stats.keys()|list|tojson }}'
+                data-values='{{ stats.values()|list|tojson }}'>
+            </canvas>
+        </div>
+
+    </div>
+</section>
+{% endif %}
+
+
+<!-- Расписание преподавателя и студента -->
+{% if session.role != 'admin' %}
+<section class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <div class="section-label">DAILY SCHEDULE</div>
+        <h2>{{ d[lang]['today'] }}</h2>
+        <p>{{ d[lang]['today_desc'] }}</p>
+    </div>
+
+    <div class="dashboard-panel">
+
+        {% if today_lessons %}
+        <table>
+            <tr>
+                <th>{{ d[lang]['time'] }}</th>
+                <th>{{ d[lang]['subject'] }}</th>
+                <th>{{ d[lang]['type'] }}</th>
+                <th>
+                    {{ d[lang]['group'] if session.role == 'teacher' else d[lang]['teacher'] }}
+                </th>
+                <th>{{ d[lang]['room'] }}</th>
+                <th></th>
+            </tr>
+
+            {% for l in today_lessons %}
+            <tr>
+                <td>{{ l.start_time }}–{{ l.end_time }}</td>
+                <td>{{ l.subject.name }}</td>
+
+                <td>
+                    <span class="type type-{{ l.lesson_type }}">
+                        {% set type_names = {
+    'ru': {'lecture':'Лекция', 'lab':'Лабораторная', 'practice':'Практика'},
+    'kz': {'lecture':'Дәріс', 'lab':'Зертханалық жұмыс', 'practice':'Практика'},
+    'en': {'lecture':'Lecture', 'lab':'Laboratory', 'practice':'Practice'}
+} %}
+
+{{ type_names[lang].get(l.lesson_type, l.type_label) }}
+                    </span>
+                </td>
+
+                <td>
+                    {{ l.group_name if session.role == 'teacher' else (l.teacher.name if l.teacher else '-') }}
+                </td>
+
+                <td>{{ l.room or '-' }}</td>
+
+                <td>
+                    <a class="btn btn-small"
+                       href="{{ url_for('lesson_detail', id=l.id) }}">
+                        {{ d[lang]['open'] }}
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        {% else %}
+            <p class="empty">{{ d[lang]['no_lessons'] }}</p>
+        {% endif %}
+
+    </div>
+</section>
+{% endif %}
+
+
+<!-- Разделы преподавателя -->
+{% if session.role == 'teacher' %}
+<section class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <div class="section-label">TEACHER WORKSPACE</div>
+        <h2>{{ d[lang]['teacher_section'] }}</h2>
+    </div>
+
+    <div class="dashboard-role-links">
+        <a class="btn" href="{{ url_for('lessons') }}">
+            {{ d[lang]['my_lessons'] }}
+        </a>
+
+        <a class="btn btn-light" href="{{ url_for('grades') }}">
+            {{ d[lang]['grades'] }}
+        </a>
+    </div>
+
+</section>
+{% endif %}
+
+
+<!-- Разделы студента -->
+{% if session.role == 'student' %}
+<section class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <div class="section-label">STUDENT WORKSPACE</div>
+        <h2>{{ d[lang]['student_section'] }}</h2>
+    </div>
+
+    <div class="dashboard-role-links">
+        <a class="btn" href="{{ url_for('my_grades') }}">
+            {{ d[lang]['my_subjects'] }}
+        </a>
+
+        <a class="btn btn-light" href="{{ url_for('lessons') }}">
+            {{ d[lang]['schedule'] }}
+        </a>
+
+        <a class="btn btn-light" href="{{ url_for('statistics') }}">
+            {{ d[lang]['performance'] }}
+        </a>
+    </div>
+
+</section>
+{% endif %}
+
+{% endblock %}

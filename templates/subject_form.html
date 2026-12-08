@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card narrow">
+  <h2>{{ 'Пәнді өзгерту' if subject else 'Жаңа пән' }}</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Пән атауы <input name="name" value="{{ form.get('name', subject.name if subject else '') }}" required></label>
+    <label>Кредит саны (1-30) <input type="number" name="credits" min="1" max="30" value="{{ form.get('credits', subject.credits if subject else 3) }}" required></label>
+    <p class="muted">Оқытушы, топ, лекция/лаб түрі және кесте «Сабақтар» бөлімінде тағайындалады.</p>
+    <button class="btn">Сақтау</button>
+    <a class="btn btn-light" href="{{ url_for('subjects') }}">Болдырмау</a>
+  </form>
+</div>
+{% endblock %}
